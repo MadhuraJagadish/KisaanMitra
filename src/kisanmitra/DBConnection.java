@@ -1,3 +1,6 @@
+
+package kisanmitra;
+
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.SQLException;
@@ -20,6 +23,7 @@ public class DBConnection {
         }
 
         try {
+
             Connection con =
                     DriverManager.getConnection(URL, USER, PASSWORD);
 
@@ -28,8 +32,10 @@ public class DBConnection {
             return con;
 
         } catch (SQLException e) {
+
             System.out.println("Database connection failed!");
             e.printStackTrace();
+
             return null;
         }
     }
