@@ -1,0 +1,16 @@
+
+# Java compiled files
+out/
+*.class
+
+# Private configuration
+.env
+*.properties
+
+# Database files
+*.sql
+*.db
+
+# IDE files
+.vscode/
+.idea/

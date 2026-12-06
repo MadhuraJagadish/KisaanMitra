@@ -1,4 +1,4 @@
-
+/* General Reset */
 * {
     margin: 0;
     padding: 0;
@@ -7,212 +7,269 @@
 
 body {
     font-family: Arial, sans-serif;
-    background: #f2f6f1;
-    color: #26352a;
+    background-color: #f4f7f4;
+    color: #333;
     display: flex;
 }
 
 /* Sidebar */
 .sidebar {
     width: 240px;
-    min-height: 100vh;
-    background: #174d32;
+    height: 100vh;
+    background-color: #174d35;
     color: white;
-    padding: 30px 20px;
     position: fixed;
+    top: 0;
+    left: 0;
+    padding: 25px 15px;
+    overflow-y: auto;
 }
 
 .sidebar h2 {
-    font-size: 25px;
-    margin-bottom: 8px;
+    text-align: center;
+    margin-bottom: 30px;
+    font-size: 23px;
 }
 
-.sidebar p {
-    color: #c6dfcd;
-    font-size: 13px;
-    margin-bottom: 40px;
-}
-
-.sidebar nav a {
+.sidebar a {
     display: block;
     color: white;
     text-decoration: none;
-    padding: 15px;
-    margin: 10px 0;
-    border-radius: 8px;
-    transition: 0.3s;
+    padding: 13px 15px;
+    margin-bottom: 8px;
+    border-radius: 6px;
+    font-size: 15px;
+    transition: background-color 0.3s;
 }
 
-.sidebar nav a:hover {
-    background: #28734a;
+.sidebar a:hover {
+    background-color: #28734e;
 }
 
-/* Main content */
-main {
+/* Main Content */
+.main-content {
     margin-left: 240px;
-    padding: 35px;
     width: calc(100% - 240px);
+    padding: 25px 35px;
 }
 
 header {
-    background: white;
-    padding: 28px;
-    border-radius: 12px;
     margin-bottom: 30px;
-    box-shadow: 0 3px 12px #0000000d;
 }
 
 header h1 {
-    color: #174d32;
-    margin-bottom: 10px;
-}
-
-header p {
-    color: #718071;
+    color: #174d35;
+    font-size: 28px;
 }
 
 /* Sections */
 section {
-    margin-bottom: 35px;
+    background-color: white;
+    padding: 25px;
+    margin-bottom: 25px;
+    border-radius: 10px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
 }
 
 section h2 {
+    color: #174d35;
     margin-bottom: 20px;
-    color: #174d32;
+    font-size: 22px;
 }
 
-/* Dashboard */
-.cards {
+/* Dashboard Cards */
+.dashboard-cards {
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     gap: 20px;
 }
 
 .card {
-    background: white;
+    background-color: #e7f3eb;
     padding: 25px;
-    border-radius: 12px;
-    box-shadow: 0 3px 12px #0000000d;
-    border-left: 5px solid #4b9b60;
+    border-radius: 10px;
+    text-align: center;
+    border-left: 5px solid #23834e;
 }
 
 .card h3 {
-    color: #718071;
-    margin-bottom: 15px;
+    color: #276344;
+    margin-bottom: 12px;
 }
 
 .card p {
-    font-size: 32px;
+    font-size: 28px;
     font-weight: bold;
-    color: #174d32;
+    color: #174d35;
 }
 
-/* Panels and forms */
-.panel {
-    background: white;
-    padding: 28px;
-    border-radius: 12px;
-    box-shadow: 0 3px 12px #0000000d;
-}
-
+/* Forms */
 form {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, 1fr);
     gap: 15px;
 }
 
-input, select {
-    padding: 13px;
-    border: 1px solid #d5dfd5;
-    border-radius: 7px;
-    font-size: 14px;
+input,
+select {
     width: 100%;
+    padding: 12px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    font-size: 14px;
+    outline: none;
 }
 
-input:focus, select:focus {
-    outline: 2px solid #78b989;
+input:focus,
+select:focus {
+    border-color: #23834e;
 }
 
 /* Buttons */
 button {
-    background: #247344;
+    padding: 11px 18px;
+    background-color: #23834e;
     color: white;
-    padding: 13px 20px;
     border: none;
-    border-radius: 7px;
+    border-radius: 6px;
     cursor: pointer;
-    font-size: 15px;
+    font-size: 14px;
+    transition: background-color 0.3s;
 }
 
 button:hover {
-    background: #174d32;
+    background-color: #174d35;
 }
 
 form button {
-    grid-column: span 2;
-}
-
-#refreshFarms, #refreshCrops {
-    margin: 5px 0 12px;
-}
-
-/* Delete button */
-.delete-btn {
-    background: #c0392b;
-    padding: 8px 14px;
-    font-size: 13px;
-}
-
-.delete-btn:hover {
-    background: #922b21;
+    grid-column: 1 / -1;
 }
 
 /* Tables */
-.table-container {
-    width: 100%;
-    overflow-x: auto;
-    margin-top: 10px;
-}
-
 table {
     width: 100%;
     border-collapse: collapse;
-    background: white;
+    margin-top: 15px;
 }
 
-th, td {
-    padding: 14px;
+th,
+td {
+    padding: 13px;
     text-align: left;
-    border-bottom: 1px solid #e1e9e1;
+    border-bottom: 1px solid #ddd;
 }
 
 th {
-    background: #174d32;
-    color: white;
+    background-color: #e7f3eb;
+    color: #174d35;
 }
 
-tr:hover td {
-    background: #f2f6f1;
+tr:hover {
+    background-color: #f8fbf8;
 }
 
-#message {
+/* Delete Button */
+.delete-btn {
+    background-color: #d9534f;
+}
+
+.delete-btn:hover {
+    background-color: #b52b27;
+}
+
+/* Task Reminder Area */
+#taskReminders {
+    margin-top: 15px;
+}
+
+#taskReminders p {
+    padding: 12px;
+    margin-bottom: 10px;
+    border-radius: 6px;
+    background-color: #f4f7f4;
+}
+
+#taskReminders .overdue {
+    background-color: #fde8e7;
+    color: #a12622;
+    border-left: 4px solid #d9534f;
+}
+
+#taskReminders .due-today {
+    background-color: #fff3d6;
+    color: #805600;
+    border-left: 4px solid #e6a23c;
+}
+
+#taskReminders .no-reminders {
+    background-color: #e7f3eb;
+    color: #276344;
+}
+
+/* Task Action Buttons */
+#taskTableBody button {
+    margin: 3px;
+}
+
+#refreshFarms,
+#refreshCrops,
+#refreshTasks,
+#generateReport {
+    margin-top: 15px;
+}
+
+/* Financial Report */
+#financialReport {
     margin-top: 20px;
+    padding: 15px;
+    background-color: #e7f3eb;
+    border-radius: 8px;
+}
+
+#financialReport h3 {
+    color: #174d35;
+    margin-bottom: 12px;
+}
+
+#financialReport p {
+    margin-bottom: 10px;
+}
+
+/* Message */
+#message {
+    margin-top: 15px;
     font-weight: bold;
 }
 
-/* Responsive */
+/* Responsive Design */
+@media (max-width: 900px) {
+    .dashboard-cards {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
 @media (max-width: 750px) {
+    body {
+        display: block;
+    }
+
     .sidebar {
-        width: 160px;
+        width: 100%;
+        height: auto;
+        position: relative;
     }
 
-    main {
-        margin-left: 160px;
-        width: calc(100% - 160px);
-        padding: 15px;
+    .sidebar h2 {
+        margin-bottom: 15px;
     }
 
-    .cards {
+    .main-content {
+        margin-left: 0;
+        width: 100%;
+        padding: 20px;
+    }
+
+    .dashboard-cards {
         grid-template-columns: 1fr;
     }
 
@@ -220,7 +277,20 @@ tr:hover td {
         grid-template-columns: 1fr;
     }
 
-    form button {
-        grid-column: span 1;
+    table {
+        display: block;
+        overflow-x: auto;
+        white-space: nowrap;
     }
+}
+
+/* Success and error messages */
+.message {
+    display: block;
+    min-height: 24px;
+    margin: 10px 0;
+    padding: 10px;
+    font-size: 15px;
+    font-weight: 600;
+    border-radius: 6px;
 }

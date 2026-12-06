@@ -7,109 +7,136 @@
     <title>KisanMitra | Smart Farm Management</title>
     <link rel="stylesheet" href="style.css">
 </head>
+
 <body>
 
     <aside class="sidebar">
-        <h2>🌱 KisanMitra</h2>
-        <p>Smart Farm Management</p>
+        <h2>KisanMitra</h2>
+        <p class="sidebar-subtitle">Smart Farm Management</p>
 
         <nav>
             <a href="#dashboard">Dashboard</a>
-            <a href="#farm">Add Farm</a>
-            <a href="#field">Add Field</a>
-            <a href="#crop">Add Crop</a>
-            <a href="#records">Farm Records</a>
+            <a href="#addFarm">Add Farm</a>
+            <a href="#addField">Add Field</a>
+            <a href="#addCrop">Add Crop</a>
+            <a href="#farmRecords">Farm Records</a>
             <a href="#cropRecords">Crop Records</a>
+            <a href="#financialManagement">Financial Management</a>
+            <a href="#taskManagement">Task Management</a>
         </nav>
     </aside>
 
-    <main>
-        <header>
-            <h1>Welcome to KisanMitra</h1>
-            <p>Manage your farm from sowing to harvesting.</p>
+    <main class="main-content">
+
+        <header class="topbar">
+            <h1>Smart Farm Management System</h1>
+            <p>Manage your farms, crops, finances and daily activities.</p>
         </header>
 
-        <section id="dashboard">
+        <div id="message" class="message"></div>
+
+        <!-- DASHBOARD -->
+        <section id="dashboard" class="section">
             <h2>Dashboard</h2>
 
-            <div class="cards">
-                <div class="card">
+            <div class="dashboard-grid">
+                <div class="dashboard-card">
                     <h3>Total Farms</h3>
                     <p id="farmCount">0</p>
                 </div>
 
-                <div class="card">
+                <div class="dashboard-card">
                     <h3>Total Fields</h3>
                     <p id="fieldCount">0</p>
                 </div>
 
-                <div class="card">
+                <div class="dashboard-card">
                     <h3>Total Crops</h3>
                     <p id="cropCount">0</p>
                 </div>
             </div>
+
+            <div class="card">
+                <h3>Task Reminders</h3>
+                <div id="taskReminders">
+                    <p>Loading reminders...</p>
+                </div>
+            </div>
         </section>
 
-        <section id="farm" class="panel">
+        <!-- ADD FARM -->
+        <section id="addFarm" class="section card">
             <h2>Add Farm</h2>
 
             <form id="farmForm">
-                <input id="farmerName"
-                       placeholder="Farmer Name" required>
+                <label for="farmerName">Farmer Name</label>
+                <input type="text" id="farmerName"
+                    placeholder="Enter farmer name" required>
 
-                <input id="farmName"
-                       placeholder="Farm Name" required>
+                <label for="farmName">Farm Name</label>
+                <input type="text" id="farmName"
+                    placeholder="Enter farm name" required>
 
-                <button type="submit">Save Farm</button>
+                <button type="submit">Add Farm</button>
             </form>
         </section>
 
-        <section id="field" class="panel">
+        <!-- ADD FIELD -->
+        <section id="addField" class="section card">
             <h2>Add Field</h2>
 
             <form id="fieldForm">
-                <input id="farmId" type="number"
-                       placeholder="Farm ID" required>
+                <label for="fieldFarmId">Farm ID</label>
+                <input type="number" id="fieldFarmId"
+                    placeholder="Enter farm ID" min="1" required>
 
-                <input id="fieldName"
-                       placeholder="Field Name" required>
+                <label for="fieldName">Field Name</label>
+                <input type="text" id="fieldName"
+                    placeholder="Enter field name" required>
 
-                <input id="area" type="number" step="any"
-                       placeholder="Area in acres" required>
+                <label for="fieldArea">Area (acres)</label>
+                <input type="number" id="fieldArea"
+                    placeholder="Enter field area"
+                    min="0.01" step="0.01" required>
 
-                <button type="submit">Save Field</button>
+                <button type="submit">Add Field</button>
             </form>
         </section>
 
-        <section id="crop" class="panel">
+        <!-- ADD CROP -->
+        <section id="addCrop" class="section card">
             <h2>Add Crop</h2>
 
             <form id="cropForm">
-                <input id="fieldId" type="number"
-                       placeholder="Field ID" required>
+                <label for="cropFieldId">Field ID</label>
+                <input type="number" id="cropFieldId"
+                    placeholder="Enter field ID" min="1" required>
 
-                <input id="cropName"
-                       placeholder="Crop Name" required>
+                <label for="cropName">Crop Name</label>
+                <input type="text" id="cropName"
+                    placeholder="Enter crop name" required>
 
+                <label for="cropType">Crop Type</label>
                 <select id="cropType" required>
-                    <option value="">Select Crop Type</option>
-                    <option value="Vegetable">Vegetable</option>
+                    <option value="">Select crop type</option>
                     <option value="Cereal">Cereal</option>
                     <option value="Fruit">Fruit</option>
+                    <option value="Vegetable">Vegetable</option>
                 </select>
 
-                <input id="sowingDate" type="date" required>
+                <label for="sowingDate">Sowing Date</label>
+                <input type="date" id="sowingDate" required>
 
-                <button type="submit">Save Crop</button>
+                <button type="submit">Add Crop</button>
             </form>
         </section>
 
-        <section id="records" class="panel">
-            <h2>Farm Records</h2>
-
-            <button type="button" id="refreshFarms">
-                Refresh Farm Records
-            </button>
+        <!-- FARM RECORDS -->
+        <section id="farmRecords" class="section card">
+            <div class="section-heading">
+                <h2>Farm Records</h2>
+                <button type="button" id="refreshFarms">Refresh</button>
+            </div>
 
             <div class="table-container">
                 <table>
@@ -124,19 +151,19 @@
 
                     <tbody id="farmTableBody">
                         <tr>
-                            <td colspan="4">Loading records...</td>
+                            <td colspan="4">Loading farm records...</td>
                         </tr>
                     </tbody>
                 </table>
             </div>
         </section>
 
-        <section id="cropRecords" class="panel">
-            <h2>Crop Records</h2>
-
-            <button type="button" id="refreshCrops">
-                Refresh Crop Records
-            </button>
+        <!-- CROP RECORDS -->
+        <section id="cropRecords" class="section card">
+            <div class="section-heading">
+                <h2>Crop Records</h2>
+                <button type="button" id="refreshCrops">Refresh</button>
+            </div>
 
             <div class="table-container">
                 <table>
@@ -152,17 +179,154 @@
 
                     <tbody id="cropTableBody">
                         <tr>
-                            <td colspan="5">Loading records...</td>
+                            <td colspan="5">Loading crop records...</td>
                         </tr>
                     </tbody>
                 </table>
             </div>
         </section>
 
-        <p id="message"></p>
+        <!-- FINANCIAL MANAGEMENT -->
+        <section id="financialManagement" class="section card">
+            <h2>Financial Management</h2>
+
+            <div class="financial-grid">
+
+                <div class="card inner-card">
+                    <h3>Add Expense</h3>
+
+                    <form id="expenseForm">
+                        <label for="expenseCycleId">Crop Cycle ID</label>
+                        <input type="number" id="expenseCycleId"
+                            min="1" placeholder="Enter cycle ID" required>
+
+                        <label for="expenseDescription">Description</label>
+                        <input type="text" id="expenseDescription"
+                            placeholder="Enter expense description" required>
+
+                        <label for="expenseAmount">Amount (₹)</label>
+                        <input type="number" id="expenseAmount"
+                            min="0.01" step="0.01"
+                            placeholder="Enter amount" required>
+
+                        <button type="submit">Save Expense</button>
+                    </form>
+                </div>
+
+                <div class="card inner-card">
+                    <h3>Add Harvest</h3>
+
+                    <form id="harvestForm">
+                        <label for="harvestCycleId">Crop Cycle ID</label>
+                        <input type="number" id="harvestCycleId"
+                            min="1" placeholder="Enter cycle ID" required>
+
+                        <label for="harvestQuantity">Quantity (kg)</label>
+                        <input type="number" id="harvestQuantity"
+                            min="0.01" step="0.01"
+                            placeholder="Enter quantity" required>
+
+                        <label for="harvestPrice">Price per kg (₹)</label>
+                        <input type="number" id="harvestPrice"
+                            min="0.01" step="0.01"
+                            placeholder="Enter price" required>
+
+                        <button type="submit">Save Harvest</button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="card inner-card report-card">
+                <h3>Financial Report</h3>
+
+                <label for="reportCycleId">Crop Cycle ID</label>
+                <input type="number" id="reportCycleId"
+                    min="1" placeholder="Enter crop cycle ID" required>
+
+                <button type="button" id="generateReport">
+                    Generate Report
+                </button>
+
+                <div id="financialReport">
+                    <p>Your financial report will appear here.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- TASK MANAGEMENT -->
+        <section id="taskManagement" class="section card">
+            <h2>Task Management</h2>
+
+            <div class="card inner-card">
+                <h3>Add New Task</h3>
+
+                <form id="taskForm">
+
+                    <label for="taskCycleId">Crop Cycle ID</label>
+                    <input type="number" id="taskCycleId"
+                        min="1" placeholder="Enter cycle ID" required>
+
+                    <label for="taskName">Task Name</label>
+                    <input type="text" id="taskName"
+                        placeholder="Example: Water the crops" required>
+
+                    <label for="taskDueDate">Due Date</label>
+                    <input type="date" id="taskDueDate" required>
+
+                    <!-- NEW REMINDER TIME FIELD -->
+                    <label for="taskReminderTime">Reminder Time</label>
+                    <input
+                        type="time"
+                        id="taskReminderTime"
+                        value="09:00"
+                        required
+                    >
+
+                    <p class="form-help">
+                        Choose when you want KisaanMitra to remind you
+                        about this task.
+                    </p>
+
+                    <button type="submit">Add Task</button>
+
+                </form>
+            </div>
+
+            <div class="section-heading">
+                <h3>All Tasks</h3>
+                <button type="button" id="refreshTasks">Refresh Tasks</button>
+            </div>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Task ID</th>
+                            <th>Cycle ID</th>
+                            <th>Task Name</th>
+                            <th>Due Date</th>
+                            <th>Reminder Time</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="taskTableBody">
+                        <tr>
+                            <td colspan="7">Loading tasks...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <footer>
+            <p>KisanMitra - Smart Farm Management System</p>
+        </footer>
 
     </main>
 
     <script src="script.js"></script>
+
 </body>
 </html>

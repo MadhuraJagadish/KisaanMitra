@@ -143,7 +143,7 @@ public class KisanMitraServer {
                 }
             });
 
-            // Delete Farmer and all related records
+            // Delete Farm and all related records
             server.createContext("/api/farms/delete", exchange -> {
                 try {
                     String[] values = readValues(exchange);
@@ -155,7 +155,6 @@ public class KisanMitraServer {
                         try {
                             con.setAutoCommit(false);
 
-                            // Delete crop cycles belonging to this farm
                             String deleteCrops =
                                     "DELETE FROM crop_cycles WHERE field_id "
                                     + "IN (SELECT field_id FROM fields "
@@ -167,7 +166,6 @@ public class KisanMitraServer {
                                 ps.executeUpdate();
                             }
 
-                            // Delete the farm's fields
                             try (PreparedStatement ps =
                                     con.prepareStatement(
                                             "DELETE FROM fields WHERE farm_id = ?")) {
@@ -175,7 +173,6 @@ public class KisanMitraServer {
                                 ps.executeUpdate();
                             }
 
-                            // Delete the farm
                             int deleted;
 
                             try (PreparedStatement ps =
@@ -186,8 +183,7 @@ public class KisanMitraServer {
                             }
 
                             if (deleted == 0) {
-                                throw new SQLException(
-                                        "Farm ID not found.");
+                                throw new SQLException("Farm ID not found.");
                             }
 
                             con.commit();
@@ -250,8 +246,7 @@ public class KisanMitraServer {
                         cycle.saveCropCycle(con);
 
                         send(exchange, 200,
-                                "Crop saved! Cycle ID: "
-                                + cycle.getCycleId());
+                                "Crop saved! Cycle ID: " + cycle.getCycleId());
                     }
 
                 } catch (Exception e) {
@@ -305,6 +300,322 @@ public class KisanMitraServer {
 
                 } catch (Exception e) {
                     send(exchange, 500, e.getMessage());
+                }
+            });
+
+            // Add Task and View All Tasks
+            server.createContext("/api/tasks", exchange -> {
+                try {
+                    if ("POST".equals(exchange.getRequestMethod())) {
+
+                        String[] values = readValues(exchange);
+
+                        if (values.length < 4) {
+                            throw new IllegalArgumentException(
+                                    "Please provide cycle ID, task name, due date and reminder time.");
+                        }
+
+                        int cycleId = Integer.parseInt(values[0]);
+                        String taskName = values[1].trim();
+                        LocalDate dueDate = LocalDate.parse(values[2]);
+
+                        String reminderValue = values[3].trim();
+
+                        if (reminderValue.length() == 5) {
+                            reminderValue += ":00";
+                        }
+
+                        Time reminderTime = Time.valueOf(reminderValue);
+
+                        if (cycleId <= 0 || taskName.isEmpty()) {
+                            throw new IllegalArgumentException(
+                                    "Invalid task details.");
+                        }
+
+                        synchronized (con) {
+                            String sql = "INSERT INTO tasks "
+                                    + "(cycle_id, task_name, due_date, status, reminder_time) "
+                                    + "VALUES (?, ?, ?, ?, ?)";
+
+                            try (PreparedStatement ps =
+                                    con.prepareStatement(sql,
+                                            Statement.RETURN_GENERATED_KEYS)) {
+
+                                ps.setInt(1, cycleId);
+                                ps.setString(2, taskName);
+                                ps.setDate(3, Date.valueOf(dueDate));
+                                ps.setString(4, "Pending");
+                                ps.setTime(5, reminderTime);
+
+                                ps.executeUpdate();
+
+                                try (ResultSet rs = ps.getGeneratedKeys()) {
+                                    if (rs.next()) {
+                                        send(exchange, 200,
+                                                "Task added successfully! ID: "
+                                                + rs.getInt(1));
+                                    }
+                                }
+                            }
+                        }
+
+                    } else if ("GET".equals(exchange.getRequestMethod())) {
+
+                        synchronized (con) {
+                            String sql =
+                                    "SELECT task_id, cycle_id, task_name, "
+                                    + "due_date, status, reminder_time "
+                                    + "FROM tasks ORDER BY due_date";
+
+                            try (PreparedStatement ps =
+                                    con.prepareStatement(sql);
+                                 ResultSet rs = ps.executeQuery()) {
+
+                                StringBuilder json = new StringBuilder("[");
+                                boolean first = true;
+
+                                while (rs.next()) {
+                                    if (!first) {
+                                        json.append(",");
+                                    }
+
+                                    Time reminderTime =
+                                            rs.getTime("reminder_time");
+
+                                    String reminderText =
+                                            reminderTime == null
+                                            ? "09:00"
+                                            : reminderTime.toString().substring(0, 5);
+
+                                    json.append("{")
+                                        .append("\"taskId\":")
+                                        .append(rs.getInt("task_id"))
+                                        .append(",\"cycleId\":")
+                                        .append(rs.getInt("cycle_id"))
+                                        .append(",\"taskName\":\"")
+                                        .append(jsonEscape(rs.getString("task_name")))
+                                        .append("\",\"dueDate\":\"")
+                                        .append(rs.getDate("due_date"))
+                                        .append("\",\"reminderTime\":\"")
+                                        .append(reminderText)
+                                        .append("\",\"status\":\"")
+                                        .append(jsonEscape(rs.getString("status")))
+                                        .append("\"}");
+
+                                    first = false;
+                                }
+
+                                json.append("]");
+                                sendJson(exchange, 200, json.toString());
+                            }
+                        }
+
+                    } else {
+                        send(exchange, 405, "Method not allowed");
+                    }
+
+                } catch (Exception e) {
+                    send(exchange, 400, e.getMessage());
+                }
+            });
+
+            // Update Task Status
+            server.createContext("/api/tasks/update", exchange -> {
+                try {
+                    String[] values = readValues(exchange);
+
+                    synchronized (con) {
+                        String sql = "UPDATE tasks SET status = ? "
+                                + "WHERE task_id = ?";
+
+                        try (PreparedStatement ps = con.prepareStatement(sql)) {
+                            ps.setString(1, values[1]);
+                            ps.setInt(2, Integer.parseInt(values[0]));
+
+                            int rows = ps.executeUpdate();
+
+                            send(exchange, 200,
+                                    rows > 0 ? "Task updated successfully!"
+                                            : "Task not found.");
+                        }
+                    }
+
+                } catch (Exception e) {
+                    send(exchange, 400, e.getMessage());
+                }
+            });
+
+
+            // Delete Task
+            server.createContext("/api/tasks/delete", exchange -> {
+                try {
+                    if (!"POST".equals(exchange.getRequestMethod())) {
+                        send(exchange, 405, "Method not allowed");
+                        return;
+                    }
+
+                    String[] values = readValues(exchange);
+
+                    if (values.length < 1) {
+                        throw new IllegalArgumentException(
+                                "Task ID is required.");
+                    }
+
+                    int taskId = Integer.parseInt(values[0]);
+
+                    if (taskId <= 0) {
+                        throw new IllegalArgumentException(
+                                "Invalid task ID.");
+                    }
+
+                    synchronized (con) {
+                        String sql = "DELETE FROM tasks WHERE task_id = ?";
+
+                        try (PreparedStatement ps = con.prepareStatement(sql)) {
+                            ps.setInt(1, taskId);
+
+                            int rows = ps.executeUpdate();
+
+                            send(exchange, 200,
+                                    rows > 0
+                                    ? "Task deleted successfully!"
+                                    : "Task not found.");
+                        }
+                    }
+
+                } catch (Exception e) {
+                    send(exchange, 400, e.getMessage());
+                }
+            });
+
+            // Add Expense
+            server.createContext("/api/expenses", exchange -> {
+                try {
+                    String[] values = readValues(exchange);
+
+                    int cycleId = Integer.parseInt(values[0]);
+                    String description = values[1];
+                    double amount = Double.parseDouble(values[2]);
+
+                    if (cycleId <= 0 || description.trim().isEmpty()
+                            || !Double.isFinite(amount) || amount <= 0) {
+                        throw new IllegalArgumentException(
+                                "Invalid expense details!");
+                    }
+
+                    synchronized (con) {
+                        String sql = "INSERT INTO expenses "
+                                + "(cycle_id, description, amount) "
+                                + "VALUES (?, ?, ?)";
+
+                        try (PreparedStatement ps = con.prepareStatement(sql)) {
+                            ps.setInt(1, cycleId);
+                            ps.setString(2, description.trim());
+                            ps.setDouble(3, amount);
+                            ps.executeUpdate();
+                        }
+                    }
+
+                    send(exchange, 200, "Expense saved successfully!");
+
+                } catch (Exception e) {
+                    send(exchange, 400, e.getMessage());
+                }
+            });
+
+            // Add Harvest
+            server.createContext("/api/harvests", exchange -> {
+                try {
+                    String[] values = readValues(exchange);
+
+                    int cycleId = Integer.parseInt(values[0]);
+                    double quantity = Double.parseDouble(values[1]);
+                    double price = Double.parseDouble(values[2]);
+
+                    if (cycleId <= 0 || !Double.isFinite(quantity)
+                            || !Double.isFinite(price)
+                            || quantity <= 0 || price <= 0) {
+                        throw new IllegalArgumentException(
+                                "Invalid harvest details!");
+                    }
+
+                    synchronized (con) {
+                        String sql = "INSERT INTO harvests "
+                                + "(cycle_id, quantity, price_per_kg) "
+                                + "VALUES (?, ?, ?)";
+
+                        try (PreparedStatement ps = con.prepareStatement(sql)) {
+                            ps.setInt(1, cycleId);
+                            ps.setDouble(2, quantity);
+                            ps.setDouble(3, price);
+                            ps.executeUpdate();
+                        }
+                    }
+
+                    send(exchange, 200, "Harvest saved successfully!");
+
+                } catch (Exception e) {
+                    send(exchange, 400, e.getMessage());
+                }
+            });
+
+            // Financial Report
+            server.createContext("/api/reports", exchange -> {
+                try {
+                    String[] values = readValues(exchange);
+                    int cycleId = Integer.parseInt(values[0]);
+
+                    if (cycleId <= 0) {
+                        throw new IllegalArgumentException(
+                                "Invalid crop cycle ID!");
+                    }
+
+                    synchronized (con) {
+                        String incomeQuery =
+                                "SELECT COALESCE(SUM(quantity * price_per_kg), 0) "
+                                + "FROM harvests WHERE cycle_id = ?";
+
+                        String expenseQuery =
+                                "SELECT COALESCE(SUM(amount), 0) "
+                                + "FROM expenses WHERE cycle_id = ?";
+
+                        double income;
+                        double expenses;
+
+                        try (PreparedStatement ps =
+                                con.prepareStatement(incomeQuery)) {
+                            ps.setInt(1, cycleId);
+
+                            try (ResultSet rs = ps.executeQuery()) {
+                                rs.next();
+                                income = rs.getDouble(1);
+                            }
+                        }
+
+                        try (PreparedStatement ps =
+                                con.prepareStatement(expenseQuery)) {
+                            ps.setInt(1, cycleId);
+
+                            try (ResultSet rs = ps.executeQuery()) {
+                                rs.next();
+                                expenses = rs.getDouble(1);
+                            }
+                        }
+
+                        double profit = income - expenses;
+
+                        String result = "{"
+                                + "\"cycleId\":" + cycleId + ","
+                                + "\"totalIncome\":" + income + ","
+                                + "\"totalExpenses\":" + expenses + ","
+                                + "\"profitOrLoss\":" + profit
+                                + "}";
+
+                        sendJson(exchange, 200, result);
+                    }
+
+                } catch (Exception e) {
+                    send(exchange, 400, e.getMessage());
                 }
             });
 

@@ -1,0 +1,168 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KisanMitra | Smart Farm Management</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <aside class="sidebar">
+        <h2>🌱 KisanMitra</h2>
+        <p>Smart Farm Management</p>
+
+        <nav>
+            <a href="#dashboard">Dashboard</a>
+            <a href="#farm">Add Farm</a>
+            <a href="#field">Add Field</a>
+            <a href="#crop">Add Crop</a>
+            <a href="#records">Farm Records</a>
+            <a href="#cropRecords">Crop Records</a>
+        </nav>
+    </aside>
+
+    <main>
+        <header>
+            <h1>Welcome to KisanMitra</h1>
+            <p>Manage your farm from sowing to harvesting.</p>
+        </header>
+
+        <section id="dashboard">
+            <h2>Dashboard</h2>
+
+            <div class="cards">
+                <div class="card">
+                    <h3>Total Farms</h3>
+                    <p id="farmCount">0</p>
+                </div>
+
+                <div class="card">
+                    <h3>Total Fields</h3>
+                    <p id="fieldCount">0</p>
+                </div>
+
+                <div class="card">
+                    <h3>Total Crops</h3>
+                    <p id="cropCount">0</p>
+                </div>
+            </div>
+        </section>
+
+        <section id="farm" class="panel">
+            <h2>Add Farm</h2>
+
+            <form id="farmForm">
+                <input id="farmerName"
+                       placeholder="Farmer Name" required>
+
+                <input id="farmName"
+                       placeholder="Farm Name" required>
+
+                <button type="submit">Save Farm</button>
+            </form>
+        </section>
+
+        <section id="field" class="panel">
+            <h2>Add Field</h2>
+
+            <form id="fieldForm">
+                <input id="farmId" type="number"
+                       placeholder="Farm ID" required>
+
+                <input id="fieldName"
+                       placeholder="Field Name" required>
+
+                <input id="area" type="number" step="any"
+                       placeholder="Area in acres" required>
+
+                <button type="submit">Save Field</button>
+            </form>
+        </section>
+
+        <section id="crop" class="panel">
+            <h2>Add Crop</h2>
+
+            <form id="cropForm">
+                <input id="fieldId" type="number"
+                       placeholder="Field ID" required>
+
+                <input id="cropName"
+                       placeholder="Crop Name" required>
+
+                <select id="cropType" required>
+                    <option value="">Select Crop Type</option>
+                    <option value="Vegetable">Vegetable</option>
+                    <option value="Cereal">Cereal</option>
+                    <option value="Fruit">Fruit</option>
+                </select>
+
+                <input id="sowingDate" type="date" required>
+
+                <button type="submit">Save Crop</button>
+            </form>
+        </section>
+
+        <section id="records" class="panel">
+            <h2>Farm Records</h2>
+
+            <button type="button" id="refreshFarms">
+                Refresh Farm Records
+            </button>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Farm ID</th>
+                            <th>Farmer Name</th>
+                            <th>Farm Name</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="farmTableBody">
+                        <tr>
+                            <td colspan="4">Loading records...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section id="cropRecords" class="panel">
+            <h2>Crop Records</h2>
+
+            <button type="button" id="refreshCrops">
+                Refresh Crop Records
+            </button>
+
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Cycle ID</th>
+                            <th>Field ID</th>
+                            <th>Crop Name</th>
+                            <th>Crop Type</th>
+                            <th>Sowing Date</th>
+                        </tr>
+                    </thead>
+
+                    <tbody id="cropTableBody">
+                        <tr>
+                            <td colspan="5">Loading records...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <p id="message"></p>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
